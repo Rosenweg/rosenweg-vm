@@ -78,9 +78,13 @@ jobs:
           Remove-Item -Recurse -Force $m -ErrorAction SilentlyContinue
 
       - uses: msys2/setup-msys2@v2
-        # 01.12.2026: hing 44 min im Paket-Update; lieber nach 20 min abbrechen und neu starten
+        # 01.12.2026: Neu entpacken dauerte auf dem eigenen Runner ueber 20 min (Defender). Jetzt die feste
+        # Installation C:\msys64 nutzen (release: false; auf GitHub-Runnern ebenfalls vorinstalliert),
+        # nur fehlende Pakete nachziehen. Defender schliesst C:\msys64 und _work auf dem win-runner aus.
         timeout-minutes: 20
         with:
+          release: false
+          location: C:\
           msystem: UCRT64
           update: true
           path-type: inherit
@@ -169,6 +173,8 @@ jobs:
             Start-Sleep -Seconds 2
             Remove-Item -Recurse -Force $m -ErrorAction SilentlyContinue
             if (Test-Path $m) { Write-Warning "msys64 liess sich nicht ganz entfernen; der naechste Lauf raeumt vorher auf." }
+            # feste Installation C:\msys64 bleibt, nur ihre Hintergrundprozesse (gpg-agent, dirmngr) beenden
+            Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith('C:\msys64\', [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force -ErrorAction SilentlyContinue
           }
 
       - uses: actions/upload-artifact@v4
