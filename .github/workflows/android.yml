@@ -74,8 +74,10 @@ jobs:
         run: |
           noetig="meson ninja-build pkg-config python3 python3-pyparsing python3-six \
                   libglib2.0-dev-bin gettext xz-utils curl unzip git openssh-client file"
-          sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends $noetig >/dev/null
+          sudo apt-get -o DPkg::Lock::Timeout=300 update -qq
+          # eigene Runner: sudo nur fuer apt-get, ohne Umgebungsvariablen (sudoers); die Pakete fragen nichts.
+          # Zwei Matrix-Jobs im selben Runner-CT: auf die dpkg-Sperre warten statt abbrechen.
+          sudo apt-get -o DPkg::Lock::Timeout=300 install -y -qq --no-install-recommends $noetig >/dev/null
           meson --version
 
       # Werkzeuge (Flutter, JDK, SDK mit NDK, Gradle, Pub; Go) und die
