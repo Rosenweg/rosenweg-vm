@@ -75,7 +75,8 @@ jobs:
           noetig="meson ninja-build pkg-config python3 python3-pyparsing python3-six \
                   libglib2.0-dev-bin gettext xz-utils curl unzip git openssh-client file"
           sudo apt-get update -qq
-          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends $noetig >/dev/null
+          # eigene Runner: sudo nur fuer apt-get, ohne Umgebungsvariablen (sudoers); die Pakete fragen nichts
+          sudo apt-get install -y -qq --no-install-recommends $noetig >/dev/null
           meson --version
 
       # Werkzeuge (Flutter, JDK, SDK mit NDK, Gradle, Pub; Go) und die
