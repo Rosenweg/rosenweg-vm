@@ -78,6 +78,8 @@ jobs:
           Remove-Item -Recurse -Force $m -ErrorAction SilentlyContinue
 
       - uses: msys2/setup-msys2@v2
+        # 01.12.2026: hing 44 min im Paket-Update; lieber nach 20 min abbrechen und neu starten
+        timeout-minutes: 20
         with:
           msystem: UCRT64
           update: true
