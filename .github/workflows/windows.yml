@@ -67,6 +67,16 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
 
+      # Eigener Runner (win-runner): Ein abgebrochener Lauf hinterliess $RUNNER_TEMP\msys64, und
+      # setup-msys2 bricht dann ab ("already exists", 01.12.2026). Vorher weg, am Ende (always) auch.
+      - name: MSYS2-Rest entfernen (vorher)
+        if: runner.environment == 'self-hosted'
+        shell: pwsh
+        run: |
+          $m = Join-Path $env:RUNNER_TEMP 'msys64'
+          Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($m, [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force -ErrorAction SilentlyContinue
+          Remove-Item -Recurse -Force $m -ErrorAction SilentlyContinue
+
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -147,7 +157,17 @@ jobs:
       - name: Aufraeumen
         if: always()
         shell: pwsh
-        run: Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $env:RUNNER_TEMP 'signieren.pfx')
+        run: |
+          Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $env:RUNNER_TEMP 'signieren.pfx')
+          # Eigener Runner: MSYS2 wieder weg. Erst Prozesse aus msys64 beenden (gpg-agent, dirmngr
+          # u.a. halten sonst Dateien fest, so blieb der Ordner am 01.12.2026 liegen), dann loeschen.
+          if ($env:RUNNER_ENVIRONMENT -eq 'self-hosted') {
+            $m = Join-Path $env:RUNNER_TEMP 'msys64'
+            Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($m, [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 2
+            Remove-Item -Recurse -Force $m -ErrorAction SilentlyContinue
+            if (Test-Path $m) { Write-Warning "msys64 liess sich nicht ganz entfernen; der naechste Lauf raeumt vorher auf." }
+          }
 
       - uses: actions/upload-artifact@v4
         with:
