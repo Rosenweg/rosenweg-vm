@@ -67,7 +67,7 @@ jobs:
       matrix:
         abi: [arm64-v8a, x86_64]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - &systempakete
         name: Systempakete
@@ -83,7 +83,7 @@ jobs:
       # eines eigenen Runners. Die Pruefsummen gelten beim Laden weiter.
       - &cache
         name: Werkzeug-Cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cache/rosenweg-flutter-ci
@@ -180,7 +180,7 @@ jobs:
           grep -qa 'PhodavServer' native/spice-stapel/build/android/${{ matrix.abi }}/libspiceglib.so \
             || { echo "::error::libspiceglib.so ohne phodav (Ordner freigeben ginge nicht)"; exit 1; }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: spice-android-${{ matrix.abi }}
           path: |
@@ -194,7 +194,7 @@ jobs:
     runs-on: ${{ fromJSON(needs.wahl.outputs.linux) }}
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - *systempakete
 
@@ -202,7 +202,7 @@ jobs:
 
       - *werkzeuge
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: spice-android-*
           path: stapel
@@ -222,7 +222,7 @@ jobs:
           cat native/spice-stapel/build/android/*/BIBLIOTHEKEN.txt > ausgabe-bibliotheken.txt
 
       - name: librwtunnel_jni (Fernwartung, fuer Rosenweg Geraet)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rwtunnel-jni
           path: native/rwtunnel/build/android-jni
@@ -287,7 +287,7 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/rosenweg.jks"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: rosenweg-vm-android
           path: ausgabe/
@@ -304,14 +304,14 @@ jobs:
       contents: write
       id-token: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: rosenweg-vm-android
           path: ausgabe
 
       # Ueber github-script (REST-API), wie rosenweg-salz.
       - name: Release
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const fs = require('fs');
