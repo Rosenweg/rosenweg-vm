@@ -1,5 +1,5 @@
-# Windows-Installer auf einem von GitHub gehosteten Windows-Runner
-# (windows-latest), nie auf einem eigenen (oeffentliches Repo).
+# Windows-Installer auf dem eigenen Windows-Runner (win-runner), wenn er frei
+# ist, sonst auf einem von GitHub (siehe Job "wahl").
 #
 # Wann: von Hand, bei einem Tag v* und - solange das Repo oeffentlich ist -
 # auch bei jedem PR und Push auf main. In einem privaten Repo zaehlen die
@@ -67,7 +67,30 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
 
+      # Eigener Runner (win-runner): MSYS2 liegt fest in C:\msys64, mit Runtime 3.5.
+      # Ein frisches MSYS2 (3.6) haengt dort (Windows 26H1) endlos in gpg-agent:
+      # https://github.com/msys2/msys2-runtime/issues/392
+      - name: MSYS2 (fest installiert)
+        if: runner.environment == 'self-hosted'
+        shell: pwsh
+        run: |
+          $d = Join-Path $env:RUNNER_TEMP 'msys2-fest'
+          New-Item -ItemType Directory -Force $d | Out-Null
+          @(
+            '@echo off'
+            'setlocal'
+            'set MSYSTEM=UCRT64'
+            'set MSYS2_PATH_TYPE=inherit'
+            'set CHERE_INVOKING=1'
+            'set HOME=%USERPROFILE%'
+            'C:\msys64\usr\bin\bash.exe -leo pipefail %*'
+          ) | Set-Content -Encoding ascii (Join-Path $d 'msys2.cmd')
+          $d | Out-File -Append $env:GITHUB_PATH
+          & C:\msys64\usr\bin\pacman.exe -Q mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-spice-gtk
+          if ($LASTEXITCODE -ne 0) { throw 'In C:\msys64 fehlen Pakete' }
+
       - uses: msys2/setup-msys2@v2
+        if: runner.environment != 'self-hosted'
         with:
           msystem: UCRT64
           update: true
