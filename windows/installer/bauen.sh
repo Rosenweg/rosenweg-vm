@@ -94,8 +94,11 @@ cp native/rwtunnel/build/windows/rwtunnel.dll native/rwspice/build/windows/rwspi
 # Alle DLLs aus MSYS2, die rwspice.dll/rwtunnel.dll (direkt oder ueber andere)
 # brauchen. ldd von MSYS2 loest rekursiv auf und nennt den Pfad; Windows-
 # eigene DLLs (/c/Windows/...) bleiben weg.
-ldd "$B/rwspice.dll" "$B/rwtunnel.dll" \
-    | awk -v p="$PREFIX/bin/" 'index($3, p) == 1 { print $3 }' | sort -u > "$AUS/dlls.txt"
+# Erst in eine Datei: mit MSYS2-Runtime 3.5 (win-runner) bricht ldd in eine Pipe
+# mit SIGPIPE ab.
+for d in rwspice rwtunnel; do ldd "$B/$d.dll"; done > "$AUS/ldd.txt"
+awk -v p="$PREFIX/bin/" 'index($3, p) == 1 { print $3 }' "$AUS/ldd.txt" | sort -u > "$AUS/dlls.txt"
+rm "$AUS/ldd.txt"
 [ -s "$AUS/dlls.txt" ] || fehler "ldd fand keine DLLs aus $PREFIX/bin"
 while read -r d; do cp "$d" "$B"/; done < "$AUS/dlls.txt"
 echo "$(wc -l < "$AUS/dlls.txt") DLLs aus MSYS2"
