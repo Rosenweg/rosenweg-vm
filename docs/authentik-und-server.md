@@ -47,11 +47,11 @@ Siehe [gateway/README.md](../gateway/README.md), Abschnitt „Einrichten“:
 
 ## Interner DNS (UniFi-Gateway 100.64.2.1)
 
-Für die Erkennung „im Haus“: TXT-Eintrag **`location.rosenweg4303.ch`** mit
+Für die Erkennung „im Haus“: TXT-Eintrag der lokalen TLD **`location.`** (wie bei den Laptops; bis Dezember 2026 `location.rosenweg4303.ch`) mit
 dem Wert **`Rosenweg GBT`** (genau so, Gross-/Kleinschreibung zählt), **nur
 im internen DNS**, nicht bei Cloudflare. In UniFi: Einstellungen → Routing →
 DNS → Eintrag vom Typ TXT. Prüfen aus einem Hausnetz:
-`dig +short TXT location.rosenweg4303.ch` → `"Rosenweg GBT"`; von aussen
+`dig +short TXT location.` → `"Rosenweg GBT"`; von aussen
 darf nichts kommen. (Am 26.11.2026 lieferte der Resolver im Netz des
 Entwicklungs-Macs den Eintrag bereits.)
 

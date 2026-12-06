@@ -116,7 +116,7 @@ LAN-Endpunkt des Gateways (`endpoint_intern`, kurzer Weg) und sonst den
 
 **Erkennung per DNS (Entscheid Stefan):** Beim Start und bei jedem Netzwechsel
 (`connectivity_plus`, 2 s Ruhe) fragt die App über den **Resolver des
-Geräts** den TXT-Eintrag `location.rosenweg4303.ch` ab (Zeitgrenze 1,5 s,
+Geräts** den TXT-Eintrag der lokalen TLD `location.` ab (Zeitgrenze 1,5 s,
 exakter Vergleich mit `Rosenweg GBT`; Name, Wert und Zeit in
 `lib/konfig.dart`). Den Eintrag gibt es nur im internen DNS.
 - Treffer → zuerst LAN-Endpunkt, Chip „Im Haus“.
