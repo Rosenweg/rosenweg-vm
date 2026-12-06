@@ -27,7 +27,8 @@ enum Phase {
 ///   angemeldet (RosenwegSitzung) → Tunnel zum vm-gateway → Liste
 class AppZustand extends ChangeNotifier {
   /// [netz] und [aufbauZeit] nur fuer Tests anders.
-  AppZustand(this.sitzung, {Netzlage? netz, this.aufbauZeit = const Duration(seconds: 90)}) {
+  AppZustand(this.sitzung,
+      {Netzlage? netz, this.aufbauZeit = const Duration(seconds: 90), this.listenTakt = const Duration(seconds: 20)}) {
     this.netz = (netz ?? Netzlage(sitzung.zugang))..addListener(notifyListeners);
   }
 
@@ -39,6 +40,13 @@ class AppZustand extends ChangeNotifier {
   /// "Nochmals". Grosszuegig: Anmeldung erneuern, API mit Wiederholungen,
   /// Handshake intern und extern brauchen zusammen selten mehr als 30 s.
   final Duration aufbauZeit;
+
+  /// So oft holt die offene Liste still den Stand nach (06.12.2026: VM war in
+  /// Proxmox schon aus, die Liste zeigte weiter "laeuft", bis man von Hand
+  /// neu lud). Der Gateway fragt Proxmox jedes Mal frisch; 20 s sind kaum Last.
+  final Duration listenTakt;
+  Timer? _takt;
+  bool _holt = false;
 
   Phase phase = Phase.tunnel;
 
@@ -65,6 +73,7 @@ class AppZustand extends ChangeNotifier {
   @override
   void dispose() {
     _weg = true;
+    _takt?.cancel();
     netz.removeListener(notifyListeners);
     super.dispose();
   }
@@ -75,6 +84,13 @@ class AppZustand extends ChangeNotifier {
       Protokoll.schreiben('Phase ${p.name}${f != null ? ' — $f' : ''}${details != null ? ' ($details)' : ''}');
     }
     phase = p;
+    // Takt nur, solange die Liste steht; bei Fehler/Aufbau gilt "Nochmals".
+    if (p == Phase.liste && testSpice.isEmpty) {
+      _takt ??= Timer.periodic(listenTakt, (_) => _stillAktualisieren());
+    } else {
+      _takt?.cancel();
+      _takt = null;
+    }
     fehler = f;
     fehlerDetails = details;
     notifyListeners();
@@ -125,13 +141,32 @@ class AppZustand extends ChangeNotifier {
     }
   }
 
-  Future<void> aktualisieren() async {
+  Future<void> aktualisieren() => _holen(still: false);
+
+  /// Vom Takt: laeuft schon ein Abruf, oder ist die Liste nicht mehr offen,
+  /// passiert nichts. Ein kurzer Aussetzer (Funkloch, Gateway-Neustart) laesst
+  /// die alte Liste stehen statt den Fehlerschirm zu zeigen; der naechste Takt
+  /// versucht es wieder. Nur eine abgelehnte Anmeldung (401) zaehlt wie sonst.
+  Future<void> _stillAktualisieren() async {
+    if (_weg || _holt || phase != Phase.liste) return;
+    await _holen(still: true);
+  }
+
+  Future<void> _holen({required bool still}) async {
     final g = gateway;
     if (g == null) return;
+    _holt = true;
     try {
-      computer = await g.computer();
+      final neu = await g.computer();
+      // Inzwischen abgemeldet oder Fehler: alten Abruf nicht mehr anzeigen.
+      if (still && phase != Phase.liste) return;
+      computer = neu;
       _setzen(Phase.liste);
     } on GatewayFehler catch (e) {
+      if (e.status != 401 && still) {
+        Protokoll.schreiben('Liste still nachladen: $e');
+        return;
+      }
       if (e.status == 401) {
         await netz.abbauen();
         _abgelehnt(e.text);
@@ -139,7 +174,13 @@ class AppZustand extends ChangeNotifier {
       }
       _fehler(e);
     } catch (e) {
+      if (still) {
+        Protokoll.schreiben('Liste still nachladen: $e');
+        return;
+      }
       _fehler(e);
+    } finally {
+      _holt = false;
     }
   }
 
@@ -168,6 +209,8 @@ class AppZustand extends ChangeNotifier {
   /// Knopf "Abmelden": Tunnel zu, dann die Sitzung (das Anmeldetor zeigt den
   /// Anmeldeschirm; "Mit Rosenweg-Konto anmelden" versucht es dort zuerst still).
   Future<void> abmelden() async {
+    _takt?.cancel();
+    _takt = null;
     await netz.abbauen();
     computer = const [];
     await sitzung.abmelden();
@@ -176,7 +219,11 @@ class AppZustand extends ChangeNotifier {
   /// Beim Schliessen der App und wenn die Anmeldung wegfaellt: Peer abmelden,
   /// damit der Tunnel-Schluessel sofort ungueltig ist. Die Anmeldung bleibt
   /// fuer den naechsten Start.
-  Future<void> schliessen() => netz.abbauen();
+  Future<void> schliessen() {
+    _takt?.cancel();
+    _takt = null;
+    return netz.abbauen();
+  }
 }
 
 /// Fehler → Satz fuer die Person und Technik fuer "Details" (wie
