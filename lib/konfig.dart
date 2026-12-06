@@ -13,7 +13,7 @@ class Konfig {
   /// 100.64.2.1), oeffentlich nicht vorhanden. Exakter Vergleich.
   /// Nur ein Hinweis fuer die Reihenfolge der Endpunkte, keine Sicherheit
   /// (siehe lib/netz/haus_erkennung.dart).
-  static const hausDnsName = 'location.rosenweg4303.ch';
+  static const hausDnsName = 'location';
   static const hausDnsWert = 'Rosenweg GBT';
   static const hausDnsZeit = Duration(milliseconds: 1500);
 }

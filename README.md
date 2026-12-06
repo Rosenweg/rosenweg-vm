@@ -111,7 +111,7 @@ Die wichtigsten Entscheide:
 | Ton | spice-glib dekodiert, miniaudio spielt ab – kein GStreamer nötig |
 | USB | spice-glib UsbDeviceManager, `auto-connect` aus |
 | Netz | App spricht nie direkt mit Proxmox, nur mit dem eigenen vm-gateway; WireGuard läuft auf beiden Seiten im Prozess |
-| Im Haus? | TXT-Eintrag `location.rosenweg4303.ch` beim Resolver des Geräts; nur Wegwahl, nie Sicherheit (entscheidet der WireGuard-Handshake) |
+| Im Haus? | TXT-Eintrag der lokalen TLD `location.` beim Resolver des Geräts; nur Wegwahl, nie Sicherheit (entscheidet der WireGuard-Handshake) |
 | Anmeldung | ganz aus rosenweg_basis (RosenwegSitzung, AnmeldeTor); Tunnel-Schlüssel pro Start neu, nur im Speicher |
 | Tastatur | die App schickt Scancodes, die Belegung macht der Gast |
 
@@ -197,7 +197,7 @@ Mehr: [docs/ci.md](docs/ci.md).
 |---|---|
 | Authentik | Anwendung `rosenweg-apps`: Rücksprung `^http://localhost:[0-9]+/anmeldung$` (Regex) und `ch.rosenweg4303.vm:/anmeldung` (strikt); Refresh-Token mindestens 30 Tage |
 | vm-gateway | eigener Container (Debian 13, unprivilegiert), `setup.sh`, Proxmox-Benutzer `vm-gateway@pve` mit Rolle `VMGateway` und Token mit Rechte-Trennung, UDP-Weiterleitung am Router |
-| Interner DNS | TXT `location.rosenweg4303.ch` = `Rosenweg GBT`, nur intern |
+| Interner DNS | TXT `location.` (lokale TLD) = `Rosenweg GBT`, nur intern |
 | Haupt-API (Rosenweg/Website) | `POST /api/apps/tunnel`, `DELETE /api/apps/tunnel/:geraet` |
 | Proxmox je Computer | Anzeige SPICE (`vga: qxl`), Ton `ich9-intel-hda,driver=spice`, `usb0: spice`; im Gast `spice-vdagent` bzw. SPICE Guest Tools |
 | Windows-PCs der Domäne | **nur per GPO verteilen, mit `/VERYSILENT /ALLUSERS`** (siehe unten) |

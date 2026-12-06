@@ -13,7 +13,9 @@ import '../konfig.dart';
 ///
 /// Der interne DNS (UniFi-Gateway) beantwortet den TXT-Eintrag
 /// [Konfig.hausDnsName] mit [Konfig.hausDnsWert]; oeffentlich gibt es den
-/// Eintrag nicht. Gefragt wird der Resolver, den das GERAET gerade benutzt —
+/// Eintrag nicht. Der Name ist die lokale TLD "location." — derselbe Anker wie bei
+/// den Laptops (os-stationen) und den geteilten Telefonen: eine TLD, die es
+/// oeffentlich nicht gibt, kann niemand versehentlich veroeffentlichen. Gefragt wird der Resolver, den das GERAET gerade benutzt —
 /// nicht ein fest eingestellter Server: genau der sagt, in welchem Netz man ist.
 ///
 /// Die Sicherheit haengt NICHT daran. Taeuscht ein fremdes Netz den Eintrag
@@ -47,9 +49,9 @@ class HausErkennung {
 
 /// Die DNS-Server, die das Betriebssystem gerade benutzt.
 ///
-/// - Linux: /etc/resolv.conf. Mit systemd-resolved steht dort 127.0.0.53 —
-///   das ist gewollt: der lokale Resolver fragt dann die Server des aktuellen
-///   Netzes.
+/// - Linux: /etc/resolv.conf. Steht dort nur der Stub von systemd-resolved
+///   (127.0.0.53), gelten die Server aus /run/systemd/resolve/resolv.conf:
+///   der Stub reicht den einlabeligen Namen "location." per Vorgabe nicht weiter.
 /// - macOS: /etc/resolv.conf (von configd fuer das Hauptnetz gepflegt), sonst
 ///   `scutil --dns`.
 /// - Windows: `Get-DnsClientServerAddress` (PowerShell), sonst `ipconfig /all`.
@@ -77,6 +79,16 @@ Future<List<InternetAddress>> systemDnsServer() async {
   final datei = File('/etc/resolv.conf');
   if (await datei.exists()) {
     final l = resolvConfLesen(await datei.readAsString());
+    // Nur der Stub von systemd-resolved (127.0.0.53): der reicht einlabelige
+    // Namen wie "location." per Vorgabe nicht weiter. Dann die Server der
+    // Netze selbst fragen, die resolved daneben auflistet.
+    if (l.isNotEmpty && l.every((a) => a.isLoopback)) {
+      final echt = File('/run/systemd/resolve/resolv.conf');
+      if (await echt.exists()) {
+        final e = resolvConfLesen(await echt.readAsString());
+        if (e.isNotEmpty) return e;
+      }
+    }
     if (l.isNotEmpty) return l;
   }
   if (Platform.isMacOS) {
