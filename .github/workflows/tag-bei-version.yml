@@ -1,0 +1,92 @@
+# Tag bei neuer Version: setzt den Tag v<version> auf main, sobald pubspec.yaml
+# eine Version hat, zu der es noch keinen Tag gibt.
+#
+# Warum: Die Release-Workflows von rosenweg-vm (Linux, Android, Windows, macOS,
+# iOS, Release-Text) veroeffentlichen nur bei einem Tag v*. Niemand muss ihn mehr
+# von Hand setzen: Version in pubspec.yaml anheben, per PR nach main, fertig.
+# (Der gemeinsame Workflow app.yml aus rosenweg-basis passt zu rosenweg-vm nicht:
+# Go-Tunnel, native spice-Stapel, MSYS2, eigener Windows-Installer.)
+#
+# Ein Tag, den der GITHUB_TOKEN setzt, startet KEINE weiteren Workflows. Darum
+# kommt der Tag ueber die GitHub App (PAKETE_APP_ID/PAKETE_APP_KEY, Org-Secrets,
+# App "Rosenweg-Automatik" mit Contents: write); ein von ihr gesetzter Tag
+# startet die Workflows mit "push: tags: v*" ganz normal.
+#
+# Sicherungen: nur Push auf main und von Hand; es wird nie ein vorhandener Tag
+# verschoben oder geloescht (das Ruleset "Release-Tags schuetzen" verbietet es
+# ohnehin); die Version muss x.y.z+n sein.
+name: Tag bei Version
+
+on:
+  push:
+    branches: [main]
+    paths: [pubspec.yaml]
+  workflow_dispatch:
+
+concurrency:
+  group: tag-bei-version
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version lesen
+        id: v
+        run: |
+          set -euo pipefail
+          zeile=$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | tr -d '[:space:]')
+          [[ "$zeile" =~ ^[0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$ ]] \
+            || { echo "::error file=pubspec.yaml::version muss x.y.z+n sein (ist: $zeile)"; exit 1; }
+          echo "tag=v${zeile%%+*}" >> "$GITHUB_OUTPUT"
+          echo "Version $zeile, Tag v${zeile%%+*}"
+
+      - name: Tag schon da?
+        id: da
+        env:
+          TAG: ${{ steps.v.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ -n "$(git ls-remote --tags origin "refs/tags/$TAG")" ]; then
+            echo "da=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Tag $TAG gibt es schon: Version unveraendert, nichts zu tun."
+          else
+            echo "da=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # App-Token nur, wenn wirklich getaggt wird; auf dieses Repo beschraenkt
+      - name: Zugang (GitHub App)
+        id: zugang
+        if: steps.da.outputs.da == 'false'
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.PAKETE_APP_ID }}
+          private-key: ${{ secrets.PAKETE_APP_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+
+      - name: Tag setzen
+        if: steps.da.outputs.da == 'false'
+        env:
+          GH_TOKEN: ${{ steps.zugang.outputs.token }}
+          TAG: ${{ steps.v.outputs.tag }}
+        run: |
+          set -euo pipefail
+          # leichtgewichtiger Tag am gebauten Commit; gibt es den Tag inzwischen
+          # (anderer Lauf), antwortet die API mit 422 und der Lauf scheitert nicht
+          if out=$(gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" 2>&1); then
+            echo "::notice::Tag $TAG an $GITHUB_SHA gesetzt; die Release-Workflows starten."
+          elif grep -q 'Reference already exists' <<<"$out"; then
+            echo "::notice::Tag $TAG gibt es inzwischen schon."
+          else
+            echo "$out"; exit 1
+          fi
