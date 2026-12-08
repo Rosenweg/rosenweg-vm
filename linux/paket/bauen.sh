@@ -80,7 +80,7 @@ CODENAME="$(. /etc/os-release; echo "${VERSION_CODENAME:-}")"
 NOETIG="dpkg-dev binutils patchelf librsvg2-bin file lintian"
 [ "$NUR_PAKET" -eq 1 ] || NOETIG="$NOETIG clang cmake ninja-build pkg-config xz-utils curl unzip git
         ca-certificates libgtk-3-dev liblzma-dev libstdc++-14-dev
-        libspice-client-glib-2.0-dev libusb-1.0-0-dev libsecret-1-dev libjsoncpp-dev"
+        libspice-client-glib-2.0-dev libusb-1.0-0-dev libsecret-1-dev libjsoncpp-dev libayatana-appindicator3-dev"
 fehlt=""
 for p in $NOETIG; do dpkg -s "$p" >/dev/null 2>&1 || fehlt="$fehlt $p"; done
 if [ -n "$fehlt" ]; then
