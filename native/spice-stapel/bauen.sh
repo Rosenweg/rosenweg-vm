@@ -67,8 +67,8 @@ summe() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -
 holen() { # holen <datei> <url> <sha256>
     local d="$QUELLEN/$1"
     if [ ! -f "$d" ] || [ "$(summe "$d")" != "$3" ]; then
-        curl -fsSL --retry 3 -o "$d.teil" "$2"
-        mv "$d.teil" "$d"
+        curl -fsSL --retry 3 -o "$d.teil.$$" "$2"
+        mv -f "$d.teil.$$" "$d"
     fi
     [ "$(summe "$d")" = "$3" ] || { echo "Pruefsumme falsch: $1" >&2; exit 1; }
 }

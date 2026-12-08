@@ -62,6 +62,10 @@ ssh "$KNOTEN" "pct exec $CTID -- rm -rf /root/bau/rosenweg-vm \
          bash /root/bau/rosenweg-vm/linux/paket/bauen.sh"
 
 DATEI="$(ssh "$KNOTEN" "pct exec $CTID -- cat /root/bau/rosenweg-vm/linux/paket/out/DATEI")"
+# Dateiname kommt aus dem Container: nur ein erwartetes .deb zulassen (sonst Befehle auf dem Knoten einschleusbar)
+PAKET="$(sed -n 's/^PAKET=//p' "$HIER/bauen.sh")"
+[[ "$PAKET" =~ ^[a-z0-9-]+$ ]] || { echo "FEHLER: Paketname nicht aus bauen.sh lesbar" >&2; exit 1; }
+[[ "$DATEI" =~ ^${PAKET}_[0-9A-Za-z.+~-]+_amd64\.deb$ ]] || { echo "FEHLER: unerwarteter Paketname vom Container" >&2; exit 1; }
 mkdir -p "$HIER/out"
 ssh "$KNOTEN" "pct pull $CTID /root/bau/rosenweg-vm/linux/paket/out/$DATEI $ZW/$DATEI"
 scp -q "$KNOTEN:$ZW/$DATEI" "$HIER/out/$DATEI"
