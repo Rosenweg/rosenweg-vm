@@ -960,11 +960,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v0.12.3"
-      resolved-ref: "6655b46c3b0ec26ca809f4f08eb46109fef1fe34"
+      ref: "v0.15.0"
+      resolved-ref: "20326c4d21baf481e7a94b4f1bff84047c2afe3c"
       url: "https://github.com/Rosenweg/rosenweg-basis.git"
     source: git
-    version: "0.12.3"
+    version: "0.15.0"
   rxdart:
     dependency: transitive
     description:
