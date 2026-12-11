@@ -57,11 +57,13 @@ android)
 android-jni)
     : "${ANDROID_NDK_HOME:=$HOME/Library/Android/sdk/ndk/28.2.13676358}"
     tc="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$(uname -s | tr A-Z a-z)-x86_64/bin"
-    for paar in "arm64-v8a arm64 aarch64-linux-android" "x86_64 amd64 x86_64-linux-android"; do
+    # armeabi-v7a: 32-Bit-Telefone (Galaxy XCover 4, Nebenstelle 2104) - ohne sie keine Fernwartung.
+    for paar in "arm64-v8a arm64 aarch64-linux-android" "x86_64 amd64 x86_64-linux-android" \
+            "armeabi-v7a arm armv7a-linux-androideabi"; do
         set -- $paar
         mkdir -p "build/android-jni/$1"
         # 21 = minSdk von Rosenweg Geraet; Go selbst braucht auf Android mindestens das.
-        GOOS=android GOARCH="$2" CC="$tc/${3}21-clang" \
+        GOOS=android GOARCH="$2" GOARM=7 CC="$tc/${3}21-clang" \
             go build "${FLAGS[@]}" -buildmode=c-shared -o "build/android-jni/$1/librwtunnel_jni.so" ./jni
         rm -f "build/android-jni/$1/librwtunnel_jni.h"
     done
