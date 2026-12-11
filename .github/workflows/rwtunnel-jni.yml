@@ -1,0 +1,49 @@
+# librwtunnel_jni.so fuer Rosenweg Geraet (Fernwartung der geteilten Telefone), alle Android-ABIs.
+# Die Dateien liegen gebaut im Repo Rosenweg/android-sip-rosenweg (app/src/main/jniLibs,
+# werkzeuge/rwtunnel-holen.sh); dieser Lauf baut sie nachvollziehbar und haelt sie als Artefakt
+# bereit, auch fuer Rechner ohne NDK. Auf GitHub-Runnern (oeffentliches Repo), Go mit Pruefsumme
+# wie linux.yml.
+name: rwtunnel JNI
+
+on:
+  pull_request:
+    paths: ['native/rwtunnel/**', '.github/workflows/rwtunnel-jni.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GO_VERSION: "1.27.4"
+  GO_SHA256: 7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Go (feste Version mit Pruefsumme)
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/go.tgz" "https://dl.google.com/go/go$GO_VERSION.linux-amd64.tar.gz"
+          echo "$GO_SHA256  $RUNNER_TEMP/go.tgz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/go" && tar -xzf "$RUNNER_TEMP/go.tgz" -C "$RUNNER_TEMP/go" --strip-components=1
+          echo "$RUNNER_TEMP/go/bin" >> "$GITHUB_PATH"
+      - name: Bauen (NDK des Runners)
+        run: |
+          set -euo pipefail
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          native/rwtunnel/bauen.sh android-jni
+          cd native/rwtunnel/build/android-jni
+          {
+            echo "Commit: $GITHUB_SHA"
+            echo "Gebaut: $(date -u +%Y-%m-%dT%H:%M:%SZ) mit $(go version), NDK $(basename "$ANDROID_NDK_HOME")"
+            sha256sum */librwtunnel_jni.so
+          } | tee HERKUNFT.txt
+          file */librwtunnel_jni.so
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rwtunnel-jni
+          path: native/rwtunnel/build/android-jni/
+          if-no-files-found: error
