@@ -76,6 +76,57 @@ Restrisiko: Wer das Steuer-Token UND ein gültiges Authentik-Token einer Person
 hat, kann für diese Person einen Peer anlegen. Das ist dieselbe Macht, die das
 Authentik-Token über die Haupt-API ohnehin gibt.
 
+## Test-Telefon
+
+Das geteilte Android-Telefon des Android-Dauertests (Website-Repo,
+`noc/android-dauertest/telefon`) ist keine virtuelle Maschine, sondern ein
+Emulator in einem Container und zeigt seinen Schirm als VNC. Der Gateway
+(`telefon.go`) reicht ihn an die App weiter:
+
+- `GET /telefon` → `{"name","laeuft"}`; 404, wenn es für die Person keines gibt.
+- `GET /telefon/bildschirm` mit `Upgrade: rfb` → 101, danach reines VNC. Kein
+  zusätzlicher Port im Tunnel, dieselben zwei Ausweise wie bei jeder Anfrage.
+
+| Regel | Inhalt |
+|---|---|
+| Wer darf | Gruppen der Person (`GW_TELEFON_GRUPPEN`, Standard `bewohner,technik,Präsident`, wie im Browser), **nicht** Proxmox. Aus Authentik `userinfo` (`groups`) bzw. `/api/auth/me`; fehlen sie, gibt es kein Telefon |
+| Ziel | fest aus `GW_TELEFON`, nie aus der Anfrage; leer = kein Telefon |
+| Ende | App zu oder Gerät abgemeldet → Verbindung zum Telefon zu (spätestens nach 10 s) |
+| Protokoll | `telefon` mit `ok`/`ende`/`abgewiesen`/`fehler`; nie Inhalte |
+
+VNC hat dort kein Passwort und ist zwischen Gateway und Container
+unverschlüsselt. Darum darf den Port **nur der Gateway** erreichen.
+
+Einrichten, in dieser Reihenfolge:
+
+1. **Im Container des Telefons:** x11vnc bleibt auf `127.0.0.1:5900`. Davor eine
+   Weiterleitung, nur auf der LAN-Adresse, und **zuerst** die Regel in dessen
+   `nftables.conf`: `tcp dport 5901 ip saddr != <Gateway-CT> drop`.
+
+   ```ini
+   # telefon-vnc-gateway.socket
+   [Socket]
+   ListenStream=<Telefon-CT>:5901
+   FreeBind=yes
+   [Install]
+   WantedBy=sockets.target
+
+   # telefon-vnc-gateway.service
+   [Unit]
+   Requires=telefon-vnc-gateway.socket
+   [Service]
+   ExecStart=/usr/lib/systemd/systemd-socket-proxyd 127.0.0.1:5900
+   ```
+2. **Im Gateway-CT:** `define TELEFON = <Telefon-CT>` in
+   `/etc/vm-gateway/nft-adressen.conf` ergänzen, **erst danach** die neue
+   `nftables.conf` einspielen (ohne die Zeile lädt nft gar nichts).
+3. Neues Programm einspielen (`setup.sh`), `GW_TELEFON=<Telefon-CT>:5901` in
+   `/etc/vm-gateway/env`, `systemctl restart vm-gateway` (offene Bildschirme
+   brechen dabei ab, die Apps melden sich neu an).
+
+Ältere Apps fragen nicht nach dem Telefon; neue Apps zeigen an einem älteren
+Gateway einfach keines.
+
 ## Einrichten (nicht gemacht)
 
 1. **CT anlegen:** Debian 13, unprivilegiert, 1 vCPU, 256 MB, eine
@@ -130,7 +181,7 @@ Regel aktiv.
 | Richtung | Erlaubt | Sonst |
 |---|---|---|
 | hinein | `lo`; Rückweg (established/related); `51831/udp` von überall; `8080/tcp` nur von `$API` (Haupt-API); ICMPv6-Nachbarschaft/Router-Anzeigen, Ping | verworfen (drop), Protokoll `vmgw-ein-weg:` (5/min) |
-| hinaus | `lo`; Rückweg; UDP **vom** Port 51831 (WireGuard zu den Apps); DNS `$DNS:53` udp/tcp; `$PVE4`/`$PVE6` (pve1..3) auf `8006`, `3128`; Authentik `$AUTH4`/`$AUTH6` auf `443`; `$API:3000` (`/api/auth/me`); ICMPv6-Nachbarschaft | abgewiesen (reject, schnelle Fehlermeldung), Protokoll `vmgw-aus-weg:` (5/min) |
+| hinaus | `lo`; Rückweg; UDP **vom** Port 51831 (WireGuard zu den Apps); DNS `$DNS:53` udp/tcp; `$PVE4`/`$PVE6` (pve1..3) auf `8006`, `3128`; Authentik `$AUTH4`/`$AUTH6` auf `443`; `$API:3000` (`/api/auth/me`); `$TELEFON:5901` (Test-Telefon); ICMPv6-Nachbarschaft | abgewiesen (reject, schnelle Fehlermeldung), Protokoll `vmgw-aus-weg:` (5/min) |
 | weiter | nichts | drop |
 
 Die Adressen sind feste A/AAAA von `pve1..3` und `authentik.rosenweg4303.ch`

@@ -27,6 +27,7 @@ PVE_HOSTS=pve1.rosenweg4303.ch,pve2.rosenweg4303.ch,pve3.rosenweg4303.ch
 PVE_TOKEN=
 PVE_REALM=authentik
 PVE_BENUTZER_CLAIM=preferred_username
+GW_TELEFON=
 EOT
     chgrp vm-gateway /etc/vm-gateway/env
     chmod 0640 /etc/vm-gateway/env

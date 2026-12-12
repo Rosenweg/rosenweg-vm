@@ -255,6 +255,8 @@ func (g *Gateway) Schnittstelle() http.Handler {
 		delete(z, "proxy")
 		json200(w, 200, z)
 	}))
+	m.HandleFunc("GET /telefon", g.mitAnmeldung(g.telefonStand))
+	m.HandleFunc("GET /telefon/bildschirm", g.mitAnmeldung(g.telefonBildschirm))
 	m.HandleFunc("POST /abmelden", g.mitAnmeldung(func(w http.ResponseWriter, r *http.Request, a anfrage) {
 		// Erst antworten, dann entfernen: ohne Peer kaeme die Antwort nicht
 		// mehr durch den Tunnel zurueck (im Test so haengengeblieben).

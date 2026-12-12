@@ -27,6 +27,7 @@ Was die App kann:
 - **Eine Anmeldung wie in allen Rosenweg-Apps:** Rosenweg-Karte, Anmelde-QR, „Mit dem Handy anmelden“ oder Rosenweg-Konto (danach 30 Tage still beim Start); an Stationen und in der Windows-Domäne still per Kerberos.
 - **Updater:** die App aktualisiert sich selbst (`RosenwegAktualisierung` aus `rosenweg_basis`); aus auf Rosenweg-Stationen, dort bringt os-stationen das Paket.
 - **Meine Computer:** zeigt nur die Computer, die Proxmox der Person erlaubt.
+- **Test-Telefon:** das geteilte Android-Telefon des Hauses sehen und bedienen, auch unterwegs (Gruppen Bewohner, Technik, Präsident).
 - **Bildschirm:** Bild, Maus, Tastatur (Schweizer Belegung macht der Gast), Ton, Mikrofon auf Wunsch.
 - **USB:** Geräte einzeln per Schalter durchreichen, nie automatisch.
 - **Im Haus und unterwegs gleich:** eigener Tunnel im Prozess, ohne VPN-Dialog und ohne Systemrechte.
@@ -59,6 +60,8 @@ Die App entscheidet nichts selbst. Der vm-gateway fragt Proxmox **für die angem
 | `VM.Audit` | Computer in der Liste sehen |
 | `VM.Console` | Bildschirm öffnen |
 | `VM.PowerMgmt` | ausgeschalteten Computer einschalten |
+
+Ausnahme ist das geteilte Test-Telefon: Es steht nicht in Proxmox, darum entscheiden dort die Gruppen der Person (`GW_TELEFON_GRUPPEN`).
 
 Weitere Grenzen: höchstens 5 Geräte je Person; der Benutzername in Authentik (`preferred_username`) muss dem im Proxmox-Realm `authentik` entsprechen.
 
@@ -129,11 +132,12 @@ Sicherheitsregeln (alle im Test `gateway_test.go` geprüft):
 | Rechte aus Proxmox | je Person und Computer, höchstens 30 s zwischengespeichert |
 | Eigene Liste | Knoten und Computer nie aus der Anfrage; Unbekanntes und Verbotenes sehen gleich aus (403) |
 | SPICE nur mit eigenem Ticket | nur ein Ziel, das der Gateway kurz vorher für genau diesen Peer geholt hat |
+| Test-Telefon | nur mit erlaubter Gruppe, Ziel fest aus der Konfiguration, gleiche zwei Ausweise |
 | Minimales Token | Rolle `VMGateway`: `VM.Audit`, `VM.Console`, `VM.PowerMgmt`, `Sys.Audit` – sonst nichts |
 | Protokoll | eine JSON-Zeile pro Aktion im Journal, nie Tokens oder Schlüssel |
 | Kurzlebige Peers | App zu → abgemeldet; Absturz → nach 3 bzw. 5 Minuten weg |
 
-Die Firewall im Container (nftables) lässt hinein nur den WireGuard-Port und die Steuerung von der Haupt-API zu, hinaus nur Proxmox, Authentik und DNS.
+Die Firewall im Container (nftables) lässt hinein nur den WireGuard-Port und die Steuerung von der Haupt-API zu, hinaus nur Proxmox, Authentik, die Haupt-API, das Test-Telefon und DNS.
 
 Mehr: [gateway/README.md](gateway/README.md) – Einrichten, Firewall, Prüfen.
 

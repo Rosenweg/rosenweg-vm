@@ -47,6 +47,9 @@ class AppZustand extends ChangeNotifier {
   String? fehlerDetails;
   List<Computer> computer = const [];
 
+  /// Geteiltes Test-Telefon; null = keines fuer diese Person.
+  Telefon? telefon;
+
   Gateway? get gateway => netz.gateway;
 
   /// Nur fuer die Entwicklung: --dart-define=RW_TEST_SPICE=127.0.0.1:5912
@@ -131,6 +134,11 @@ class AppZustand extends ChangeNotifier {
     try {
       computer = await g.computer();
       _setzen(Phase.liste);
+      // Danach und ohne die Liste aufzuhalten; scheitert nie (siehe Gateway).
+      final t = await g.telefon();
+      if (_weg || g != gateway) return;
+      telefon = t;
+      notifyListeners();
     } on GatewayFehler catch (e) {
       if (e.status == 401) {
         await netz.abbauen();
@@ -170,6 +178,7 @@ class AppZustand extends ChangeNotifier {
   Future<void> abmelden() async {
     await netz.abbauen();
     computer = const [];
+    telefon = null;
     await sitzung.abmelden();
   }
 

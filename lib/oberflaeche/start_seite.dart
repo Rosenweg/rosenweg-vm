@@ -8,6 +8,7 @@ import '../vm_app.dart';
 import '../netz/netzlage.dart';
 import '../gateway/gateway.dart';
 import 'bildschirm_seite.dart';
+import 'telefon_seite.dart';
 
 /// "Meine Computer": eine Liste, ein Tipp oeffnet den Bildschirm.
 /// Projektregel: einfach bedienbar, keine Proxmox-Begriffe.
@@ -67,7 +68,8 @@ class StartSeite extends StatelessWidget {
       case Phase.fehler:
         return FehlerAnzeige(text: zustand.fehler ?? '', details: zustand.fehlerDetails, nochmals: zustand.starten);
       case Phase.liste:
-        if (zustand.computer.isEmpty) {
+        final telefon = zustand.telefon;
+        if (zustand.computer.isEmpty && telefon == null) {
           return const _Hinweis(text: 'Für Sie ist noch kein Computer freigegeben.');
         }
         final breit = Fensterklasse.von(context).istBreit;
@@ -75,9 +77,11 @@ class StartSeite extends StatelessWidget {
           shrinkWrap: breit,
           physics: breit ? const NeverScrollableScrollPhysics() : null,
           padding: const EdgeInsets.symmetric(vertical: 8),
-          itemCount: zustand.computer.length,
+          itemCount: zustand.computer.length + (telefon == null ? 0 : 1),
           separatorBuilder: (_, _) => const Divider(height: 1),
-          itemBuilder: (context, i) => _Zeile(c: zustand.computer[i], zustand: zustand),
+          itemBuilder: (context, i) => i < zustand.computer.length
+              ? _Zeile(c: zustand.computer[i], zustand: zustand)
+              : _TelefonZeile(t: telefon!, zustand: zustand),
         );
         // Desktop: die Liste als Karte mit Abstand, nicht randlos ueber das Fenster.
         if (!breit) return liste;
@@ -133,6 +137,52 @@ class _Zeile extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Einschalten ging nicht. ${vmFehler(e).text}')));
       }
     }
+  }
+}
+
+/// Das geteilte Test-Telefon, immer zuunterst. Vor dem Oeffnen einmal sagen,
+/// was anders ist als bei einem eigenen Computer.
+class _TelefonZeile extends StatelessWidget {
+  const _TelefonZeile({required this.t, required this.zustand});
+  final Telefon t;
+  final AppZustand zustand;
+
+  @override
+  Widget build(BuildContext context) {
+    final farbe = Theme.of(context).colorScheme;
+    return ListTile(
+      leading: Icon(Icons.phone_android, size: 32, color: t.laeuft ? farbe.primary : farbe.outline),
+      title: Text(t.name, style: const TextStyle(fontSize: 18), softWrap: true),
+      subtitle: Text(t.laeuft ? 'läuft · gemeinsam genutzt' : 'antwortet gerade nicht'),
+      trailing: t.laeuft ? const Icon(Icons.chevron_right) : null,
+      enabled: t.laeuft,
+      onTap: () => _oeffnen(context),
+    );
+  }
+
+  Future<void> _oeffnen(BuildContext context) async {
+    final ja = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Gemeinsames Test-Telefon'),
+        content: const SingleChildScrollView(
+          child: Text('Alle, die es geöffnet haben, sehen und bedienen denselben Bildschirm.\n\n'
+              '• Am Schluss am Telefon wieder abmelden, sonst fällt der nächtliche Test der Apps aus.\n'
+              '• Den Notruf nie antippen, auch nicht zum Testen.'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Abbrechen')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Öffnen')),
+        ],
+      ),
+    );
+    if (ja != true || !context.mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => TelefonSeite(
+        name: t.name,
+        oeffnen: () => zustand.gateway?.telefonBildschirm() ?? Future.error(GatewayFehler(0, 'Keine Verbindung zum Haus.')),
+      ),
+    ));
   }
 }
 

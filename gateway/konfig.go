@@ -5,6 +5,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"net"
 	"net/netip"
 	"os"
 	"strconv"
@@ -37,6 +38,10 @@ type Konfig struct {
 	PVECA         string   // PVE_CA, optional: CA-Datei, sonst Systemvorrat
 	PVERealm      string   // PVE_REALM, Standard authentik
 	BenutzerClaim string   // PVE_BENUTZER_CLAIM, Standard preferred_username
+
+	// Geteiltes Test-Telefon (telefon.go). Leer = es gibt keines.
+	Telefon        string   // GW_TELEFON, VNC-Adresse host:port, z. B. 192.0.2.69:5901
+	TelefonGruppen []string // GW_TELEFON_GRUPPEN, kommagetrennt, Standard bewohner,technik,Präsident
 
 	OhneHandshake time.Duration // GW_OHNE_HANDSHAKE, Standard 3m
 	Still         time.Duration // GW_STILL, Standard 5m
@@ -79,6 +84,17 @@ func KonfigLesen() (Konfig, error) {
 	k.PVECA = umgebung("PVE_CA", "")
 	k.PVERealm = umgebung("PVE_REALM", "authentik")
 	k.BenutzerClaim = umgebung("PVE_BENUTZER_CLAIM", "preferred_username")
+	k.Telefon = umgebung("GW_TELEFON", "")
+	if k.Telefon != "" {
+		if _, _, err := net.SplitHostPort(k.Telefon); err != nil {
+			return k, fmt.Errorf("GW_TELEFON: %w", err)
+		}
+	}
+	for _, gr := range strings.Split(umgebung("GW_TELEFON_GRUPPEN", "bewohner,technik,Präsident"), ",") {
+		if gr = strings.TrimSpace(gr); gr != "" {
+			k.TelefonGruppen = append(k.TelefonGruppen, gr)
+		}
+	}
 	if k.OhneHandshake, err = time.ParseDuration(umgebung("GW_OHNE_HANDSHAKE", "3m")); err != nil {
 		return k, err
 	}
