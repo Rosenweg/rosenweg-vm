@@ -20,7 +20,7 @@ import (
 //
 // Drei Unterschiede zu den Computern:
 //   - Rechte: nicht aus Proxmox, sondern aus den Gruppen der Person
-//     (GW_TELEFON_GRUPPEN, gleich wie testtelefon.rosenweg4303.ch).
+//     (GW_TELEFON_GRUPPEN, Standard nur Technik und Praesident).
 //   - Ziel: eine feste Adresse aus der Konfiguration (GW_TELEFON), nie aus der
 //     Anfrage.
 //   - Weg: kein eigener Port im Tunnel. Die App stellt eine normale angemeldete

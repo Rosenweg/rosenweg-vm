@@ -169,3 +169,23 @@ func TestGruppenLesen(t *testing.T) {
 		}
 	}
 }
+
+// Ohne eigene Angabe bedienen nur Technik und Praesident das Telefon.
+func TestTelefonGruppenStandard(t *testing.T) {
+	for n, v := range map[string]string{
+		"GW_ENDPOINT_EXTERN": "x:1", "GW_STEUER_BIND": "127.0.0.1:0", "GW_STEUER_TOKEN": strings.Repeat("s", 40),
+		"PVE_TOKEN": "a@pve!b=c", "ROSENWEG_API_ME": "http://x", "GW_TELEFON": "192.0.2.69:5901", "GW_TELEFON_GRUPPEN": "",
+	} {
+		t.Setenv(n, v)
+	}
+	k, err := KonfigLesen()
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := &Gateway{k: k}
+	for gruppe, darf := range map[string]bool{"technik": true, "Technik": true, "Präsident": true, "bewohner": false, "apptest": false} {
+		if g.telefonErlaubt(&Konto{Gruppen: []string{gruppe}}) != darf {
+			t.Errorf("%s: erwartet %v", gruppe, darf)
+		}
+	}
+}

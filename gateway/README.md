@@ -89,7 +89,7 @@ Emulator in einem Container und zeigt seinen Schirm als VNC. Der Gateway
 
 | Regel | Inhalt |
 |---|---|
-| Wer darf | Gruppen der Person (`GW_TELEFON_GRUPPEN`, Standard `bewohner,technik,Präsident`, wie im Browser), **nicht** Proxmox. Aus Authentik `userinfo` (`groups`) bzw. `/api/auth/me`; fehlen sie, gibt es kein Telefon |
+| Wer darf | Gruppen der Person (`GW_TELEFON_GRUPPEN`, Standard `technik,Präsident`), **nicht** Proxmox. Aus Authentik `userinfo` (`groups`) bzw. `/api/auth/me`; fehlen sie, gibt es kein Telefon |
 | Ziel | fest aus `GW_TELEFON`, nie aus der Anfrage; leer = kein Telefon |
 | Ende | App zu oder Gerät abgemeldet → Verbindung zum Telefon zu (spätestens nach 10 s) |
 | Protokoll | `telefon` mit `ok`/`ende`/`abgewiesen`/`fehler`; nie Inhalte |

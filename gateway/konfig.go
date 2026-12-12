@@ -41,7 +41,7 @@ type Konfig struct {
 
 	// Geteiltes Test-Telefon (telefon.go). Leer = es gibt keines.
 	Telefon        string   // GW_TELEFON, VNC-Adresse host:port, z. B. 192.0.2.69:5901
-	TelefonGruppen []string // GW_TELEFON_GRUPPEN, kommagetrennt, Standard bewohner,technik,Präsident
+	TelefonGruppen []string // GW_TELEFON_GRUPPEN, kommagetrennt, Standard technik,Präsident
 
 	OhneHandshake time.Duration // GW_OHNE_HANDSHAKE, Standard 3m
 	Still         time.Duration // GW_STILL, Standard 5m
@@ -90,7 +90,7 @@ func KonfigLesen() (Konfig, error) {
 			return k, fmt.Errorf("GW_TELEFON: %w", err)
 		}
 	}
-	for _, gr := range strings.Split(umgebung("GW_TELEFON_GRUPPEN", "bewohner,technik,Präsident"), ",") {
+	for _, gr := range strings.Split(umgebung("GW_TELEFON_GRUPPEN", "technik,Präsident"), ",") {
 		if gr = strings.TrimSpace(gr); gr != "" {
 			k.TelefonGruppen = append(k.TelefonGruppen, gr)
 		}

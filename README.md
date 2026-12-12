@@ -27,7 +27,7 @@ Was die App kann:
 - **Eine Anmeldung wie in allen Rosenweg-Apps:** Rosenweg-Karte, Anmelde-QR, „Mit dem Handy anmelden“ oder Rosenweg-Konto (danach 30 Tage still beim Start); an Stationen und in der Windows-Domäne still per Kerberos.
 - **Updater:** die App aktualisiert sich selbst (`RosenwegAktualisierung` aus `rosenweg_basis`); aus auf Rosenweg-Stationen, dort bringt os-stationen das Paket.
 - **Meine Computer:** zeigt nur die Computer, die Proxmox der Person erlaubt.
-- **Test-Telefon:** das geteilte Android-Telefon des Hauses sehen und bedienen, auch unterwegs (Gruppen Bewohner, Technik, Präsident).
+- **Test-Telefon:** das geteilte Android-Telefon des Hauses sehen und bedienen, auch unterwegs (nur Technik und Präsident).
 - **Bildschirm:** Bild, Maus, Tastatur (Schweizer Belegung macht der Gast), Ton, Mikrofon auf Wunsch.
 - **USB:** Geräte einzeln per Schalter durchreichen, nie automatisch.
 - **Im Haus und unterwegs gleich:** eigener Tunnel im Prozess, ohne VPN-Dialog und ohne Systemrechte.

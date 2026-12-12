@@ -37,7 +37,7 @@ Proxmox-Cluster des Rosenwegs und öffnet ihren Bildschirm direkt in der App.
 
 ## Test-Telefon
 
-Unter den eigenen Computern steht für Bewohner, Technik und Präsident das
+Unter den eigenen Computern steht, nur für Technik und Präsident, das
 gemeinsame Test-Telefon (Android). Antippen, Hinweis lesen, „Öffnen“.
 
 - Alle, die es geöffnet haben, sehen und bedienen **denselben** Bildschirm.
