@@ -35,6 +35,18 @@ Proxmox-Cluster des Rosenwegs und öffnet ihren Bildschirm direkt in der App.
   erlauben, dann Downloads, Dokumente, Bilder, Kamera oder den ganzen
   Speicher wählen. Auf iPhone/iPad geht es noch nicht.
 
+## Test-Telefon
+
+Unter den eigenen Computern steht, nur für Technik und Präsident, das
+gemeinsame Test-Telefon (Android). Antippen, Hinweis lesen, „Öffnen“.
+
+- Alle, die es geöffnet haben, sehen und bedienen **denselben** Bildschirm.
+- Finger oder linke Maustaste tippen und wischen, das Mausrad scrollt, die
+  Tastatur des Rechners schreibt; Esc ist „Zurück“. Auf Handy und Tablet die
+  Tastatur des Test-Telefons selbst benutzen.
+- Am Schluss am Telefon wieder abmelden, sonst fällt der nächtliche Test aus.
+- Den Notruf nie antippen. Ton, Kamera und Karte gibt es dort nicht.
+
 ## Installation und Stand
 
 | Plattform | Stand | Bezug |
