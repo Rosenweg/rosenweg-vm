@@ -14,6 +14,8 @@ class Konfig {
   /// Nur ein Hinweis fuer die Reihenfolge der Endpunkte, keine Sicherheit
   /// (siehe lib/netz/haus_erkennung.dart).
   static const hausDnsName = 'location.rosenweg4303.ch';
+  /// Derselbe Eintrag unter der lokalen TLD. Beide werden gefragt, einer genuegt (Stefan 13.12.2026).
+  static const hausDnsNameLokal = 'location';
   static const hausDnsWert = 'Rosenweg GBT';
   static const hausDnsZeit = Duration(milliseconds: 1500);
 }
