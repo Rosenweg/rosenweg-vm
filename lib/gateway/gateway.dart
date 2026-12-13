@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:rosenweg_basis/rosenweg_basis.dart' show Zugangsquelle;
 
 import '../netz/json_anfrage.dart';
+import '../protokoll.dart';
 
 /// Ein Computer (virtuelle Maschine) so, wie die Oberflaeche ihn braucht.
 /// Keine Proxmox-Begriffe nach aussen.
@@ -14,6 +16,14 @@ class Computer {
   final bool laeuft;
   final bool darfOeffnen;
   final bool darfEinschalten;
+}
+
+/// Das geteilte Test-Telefon (Android) des Hauses. Kein Computer in Proxmox:
+/// eigener Weg im Gateway (telefon.go), Anzeige ueber VNC statt SPICE.
+class Telefon {
+  Telefon({required this.name, required this.laeuft});
+  final String name;
+  final bool laeuft;
 }
 
 /// Die Schnittstelle des vm-gateway, erreichbar nur durch den Tunnel
@@ -84,6 +94,58 @@ class Gateway {
   }
 
   Future<void> einschalten(Computer c) => _ruf('POST', '/computer/${c.vmid}/einschalten');
+
+  /// Das Test-Telefon, oder null: nicht erlaubt, nicht eingerichtet, Gateway
+  /// noch ohne Telefon (404) oder gerade gestoert. Nie ein Fehler — die Liste
+  /// der Computer soll daran nicht scheitern.
+  Future<Telefon?> telefon() async {
+    try {
+      final token = await _zugang.zugangsToken();
+      if (token == null) return null;
+      final a = await jsonAnfrage('Gateway GET /telefon', (c) async {
+        final r = await c.getUrl(Uri.parse('$basis/telefon'));
+        r.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+        return r.close();
+      }, versuche: 1);
+      final j = a.json;
+      if (a.status != 200 || j is! Map) return null;
+      return Telefon(name: j['name'] as String, laeuft: j['laeuft'] as bool);
+    } catch (e) {
+      Protokoll.schreiben('Test-Telefon: Stand nicht lesbar', e);
+      return null;
+    }
+  }
+
+  /// Bildschirm des Test-Telefons: eine angemeldete Anfrage, die der Gateway
+  /// mit 101 in eine VNC-Verbindung umwandelt.
+  Future<Socket> telefonBildschirm() async {
+    for (var erneuert = false; ; erneuert = true) {
+      final token = await _zugang.zugangsToken();
+      if (token == null) throw GatewayFehler(401, 'Bitte neu anmelden');
+      final c = HttpClient()..connectionTimeout = const Duration(seconds: 10);
+      try {
+        final r = await c.getUrl(Uri.parse('$basis/telefon/bildschirm'));
+        r.headers
+          ..set(HttpHeaders.authorizationHeader, 'Bearer $token')
+          ..set(HttpHeaders.connectionHeader, 'Upgrade')
+          ..set(HttpHeaders.upgradeHeader, 'rfb');
+        final a = await r.close().timeout(const Duration(seconds: 20));
+        if (a.statusCode == HttpStatus.switchingProtocols) return await a.detachSocket();
+        final text = await a.transform(utf8.decoder).join().timeout(const Duration(seconds: 10));
+        if (a.statusCode == 401 && !erneuert) {
+          _zugang.zugangUngueltig();
+          continue;
+        }
+        String? m;
+        try {
+          m = (jsonDecode(text) as Map<String, dynamic>)['error'] as String?;
+        } catch (_) {}
+        throw GatewayFehler(a.statusCode, m ?? 'Das Test-Telefon antwortet nicht richtig (Fehler ${a.statusCode}).');
+      } finally {
+        c.close();
+      }
+    }
+  }
 
   /// SPICE-Ticket (kurzlebig). Der Gateway merkt sich das Ziel fuer genau
   /// dieses Geraet; nur damit laesst er die SPICE-Verbindung durch.

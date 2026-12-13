@@ -23,7 +23,7 @@ type Konto struct {
 	Name     string
 	Sub      string
 	Benutzer string   // Proxmox-Benutzer, z. B. joerg.herrmann@authentik
-	Gruppen  []string // nur bei rw_app_ (aus /api/auth/me), fuers Protokoll
+	Gruppen  []string // aus /api/auth/me (rw_app_) bzw. userinfo (Authentik); nur fuers Test-Telefon
 	Art      string   // "authentik" oder "app" (Karte, QR, Handy)
 }
 
@@ -255,5 +255,5 @@ func (ks *Konten) authentikKonto(ctx context.Context, token string) (*Konto, err
 	}
 	name, _ := info["name"].(string)
 	sub, _ := info["sub"].(string)
-	return &Konto{Email: email, Name: name, Sub: sub, Benutzer: b + "@" + ks.realm, Art: "authentik"}, nil
+	return &Konto{Email: email, Name: name, Sub: sub, Benutzer: b + "@" + ks.realm, Gruppen: gruppenLesen(info["groups"]), Art: "authentik"}, nil
 }
