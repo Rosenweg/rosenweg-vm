@@ -51,7 +51,7 @@ jobs:
   installer:
     # privat nur von Hand oder bei Tags (Minuten), oeffentlich immer
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || github.event.repository.private == false
-    runs-on: ${{ fromJSON(needs.wahl.outputs.windows) }}
+    runs-on: windows-latest
     needs: wahl
     timeout-minutes: 90
     steps:
