@@ -12,7 +12,7 @@
 set -euo pipefail
 WURZEL="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$WURZEL"
-ABIS=(arm64-v8a x86_64)
+ABIS=(arm64-v8a x86_64 armeabi-v7a)
 if [ "${1:-}" = --bauen ]; then
     native/rwtunnel/bauen.sh android
     for abi in "${ABIS[@]}"; do

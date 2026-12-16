@@ -45,8 +45,8 @@ schritt() { printf '\n== [ios] %s\n' "$*"; }
 holen() { # holen <datei> <url> <sha256>
     local d="$QUELLEN/$1"
     if [ ! -f "$d" ] || [ "$(shasum -a 256 "$d" | cut -d' ' -f1)" != "$3" ]; then
-        curl -fsSL --retry 3 -o "$d.teil" "$2"
-        mv "$d.teil" "$d"
+        curl -fsSL --retry 3 -o "$d.teil.$$" "$2"
+        mv -f "$d.teil.$$" "$d"
     fi
     [ "$(shasum -a 256 "$d" | cut -d' ' -f1)" = "$3" ] || { echo "Pruefsumme falsch: $1" >&2; exit 1; }
 }
