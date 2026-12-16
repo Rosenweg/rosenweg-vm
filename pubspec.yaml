@@ -36,6 +36,8 @@ dependencies:
   cupertino_icons: ^1.0.8
   ffi: ^2.2.0
   connectivity_plus: ^7.3.1  # 7.3.2 braucht dbus 0.8, desktop_drop (rosenweg_basis) noch 0.7
+  # Material aus material_ui statt flutter/material (rosenweg_basis ab 0.18)
+  material_ui: ^1.14.0
   file_selector: ^1.1.0
   # Fuer den Linux-Pruefer vor dem Schluesselbund der Basis
   # (lib/anmeldung/linux_schluesselbund.dart); dieselbe Fassung wie in der Basis.
@@ -47,7 +49,7 @@ dependencies:
   rosenweg_basis:
     git:
       url: https://github.com/Rosenweg/rosenweg-basis.git
-      ref: v0.17.0
+      ref: v0.19.0
 
 dev_dependencies:
   flutter_test:

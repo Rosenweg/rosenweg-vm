@@ -23,8 +23,8 @@ permissions:
 env:
   GO_VERSION: "1.27.4"
   GO_SHA256: 7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
-  FLUTTER_VERSION: "3.47.5"
-  FLUTTER_SHA256: 2132e990f236f8d22e7c6314b29a191a95b10d7cbcfec9b4e2e303d996652cbb
+  FLUTTER_VERSION: "3.50.3"
+  FLUTTER_SHA256: 2e33e549e2dc61593bad95296ca55da2bae072c2d84e9c010d80a982037364ce
 
 jobs:
   # Runner-Wahl (Rosenweg/rosenweg-basis, runner-wahl.yml): privat immer eigene,

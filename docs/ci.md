@@ -36,7 +36,7 @@ Was der Lauf braucht:
   liblzma-dev libstdc++-14-dev libspice-client-glib-2.0-dev libsecret-1-dev
   libjsoncpp-dev`, für das .deb dazu `dpkg-dev binutils patchelf
   librsvg2-bin file lintian`.
-- **Go 1.27.4 und Flutter 3.47.5** mit fester Prüfsumme nach
+- **Go 1.27.4 und Flutter 3.50.3** mit fester Prüfsumme nach
   `~/.cache/rosenweg-vm-ci`, zwischen Läufen im `actions/cache`.
 
 Was er tut: Go-Tests (Tunnel mit echtem WireGuard-Handshake, Gateway Ende zu
@@ -79,7 +79,7 @@ bei Tags Release und /apps (eigener Job).
 
 ## Android (`.github/workflows/android.yml`)
 
-`ubuntu-latest`. Flutter, JDK 21, Android-SDK (cmdline-tools 19.0) mit NDK
+`ubuntu-latest`. Flutter, JDK 25, Android-SDK (cmdline-tools 19.0) mit NDK
 28.2 und Go mit fester Prüfsumme (nicht das vorinstallierte SDK des Runners)
 in `~/.cache/rosenweg-flutter-ci` und `~/.cache/rosenweg-vm-ci`, beide im
 `actions/cache`. Job **stapel** (Matrix arm64-v8a, armeabi-v7a, x86_64):

@@ -191,7 +191,7 @@ Alles auf GitHub-Runnern, nie auf eigenen. Windows, macOS und iOS laufen bei jed
 
 **Neue Version:** `version` in `pubspec.yaml` anheben, Tag `v<version>` pushen (z. B. `v1.0.1`). Beide Workflows legen ihr Paket ins GitHub-Release und schicken es an **[rosenweg4303.ch/apps](https://www.rosenweg4303.ch/apps)** (Anmeldung per GitHub-OIDC, kein gespeichertes Geheimnis).
 
-Go 1.27.4 und Flutter 3.47.5 lädt der Linux-Lauf mit fester Prüfsumme, zwischen Läufen im `actions/cache`.
+Go 1.27.4 und Flutter 3.50.3 lädt der Linux-Lauf mit fester Prüfsumme, zwischen Läufen im `actions/cache`.
 
 Mehr: [docs/ci.md](docs/ci.md).
 
