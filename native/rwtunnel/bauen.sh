@@ -47,10 +47,11 @@ windows)
 android)
     : "${ANDROID_NDK_HOME:=$HOME/Library/Android/sdk/ndk/28.2.13676358}"
     tc="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$(uname -s | tr A-Z a-z)-x86_64/bin"
-    for paar in "arm64-v8a arm64 aarch64-linux-android" "x86_64 amd64 x86_64-linux-android"; do
+    for paar in "arm64-v8a arm64 aarch64-linux-android" "x86_64 amd64 x86_64-linux-android" \
+            "armeabi-v7a arm armv7a-linux-androideabi"; do
         set -- $paar
         mkdir -p "build/android/$1"
-        GOOS=android GOARCH="$2" CC="$tc/${3}24-clang" \
+        GOOS=android GOARCH="$2" GOARM=7 CC="$tc/${3}24-clang" \
             go build "${FLAGS[@]}" -buildmode=c-shared -o "build/android/$1/librwtunnel.so" ./capi
     done
     ;;

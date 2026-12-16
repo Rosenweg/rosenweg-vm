@@ -30,21 +30,22 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         // Nur die ABIs, fuer die es den nativen Stapel gibt (native/spice-stapel);
-        // flutter build apk braucht dazu --target-platform android-arm64,android-x64:
-        // Telefone (arm64) und der Emulator (x86_64).
+        // flutter build apk braucht dazu --target-platform android-arm64,android-x64,android-arm:
+        // Telefone (arm64, aeltere armeabi-v7a) und der Emulator (x86_64).
         ndk {
-            abiFilters += listOf("arm64-v8a", "x86_64")
+            abiFilters += listOf("arm64-v8a", "x86_64", "armeabi-v7a")
         }
     }
 
     // librwspice.so, libspiceglib.so, librwtunnel.so je ABI; zusammengestellt
     // von android/native-sammeln.sh (lokal) bzw. dem Workflow android.yml.
     sourceSets["main"].jniLibs.srcDir("${rootDir}/../build/android-jniLibs")
-    // Plugins bringen teils armeabi-v7a mit (libdartjni.so); ohne Flutter und
-    // rwspice dafuer wuerde ein 32-Bit-Geraet die App installieren und abstuerzen.
+    // Plugins bringen teils x86 mit; ohne Flutter und rwspice dafuer wuerde ein
+    // 32-Bit-x86-Geraet die App installieren und abstuerzen. armeabi-v7a hat den
+    // ganzen Stapel (Workflow-Matrix) und bleibt drin.
     packaging {
         jniLibs {
-            excludes += listOf("lib/armeabi-v7a/**", "lib/x86/**")
+            excludes += listOf("lib/x86/**")
         }
     }
 
