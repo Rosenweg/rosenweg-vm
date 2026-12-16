@@ -4,8 +4,8 @@
 # (nicht das vorinstallierte SDK des Runners), zwischen Laeufen im
 # actions/cache; Release ueber github-script.
 #
-# Job "stapel": spice-client-glib samt Abhaengigkeiten fuer arm64-v8a und
-# x86_64 (native/spice-stapel/bauen.sh: GStreamer-Binaerpaket fuer GLib,
+# Job "stapel": spice-client-glib samt Abhaengigkeiten fuer arm64-v8a,
+# armeabi-v7a und x86_64 (native/spice-stapel/bauen.sh: GStreamer-Binaerpaket fuer GLib,
 # OpenSSL & Co., dazu libusb, usbredir, spice-gtk mit dem NDK), dann
 # librwspice.so dagegen. Die Quellarchive (u. a. ~1 GB GStreamer-Paket) liegen
 # im actions/cache. Braucht keine Secrets.
@@ -65,7 +65,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        abi: [arm64-v8a, x86_64]
+        abi: [arm64-v8a, x86_64, armeabi-v7a]
     steps:
       - uses: actions/checkout@v4
 
@@ -216,7 +216,7 @@ jobs:
           native/rwtunnel/bauen.sh android
           # Fernwartung in Rosenweg Geraet (JNI, nicht Teil dieser APK): mitbauen, damit es baut
           native/rwtunnel/bauen.sh android-jni
-          for abi in arm64-v8a x86_64; do
+          for abi in arm64-v8a x86_64 armeabi-v7a; do
             mkdir -p native/spice-stapel/build/android/$abi native/rwspice/build/android/$abi
             cp stapel/spice-android-$abi/spice-stapel/build/android/$abi/* native/spice-stapel/build/android/$abi/
             cp stapel/spice-android-$abi/rwspice/build/android/$abi/librwspice.so native/rwspice/build/android/$abi/
@@ -266,8 +266,8 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME passt nicht zu version $version in pubspec.yaml"
             exit 1
           fi
-          # nur die ABIs mit nativem Stapel (sonst kaeme armeabi-v7a ohne librwspice mit)
-          flutter build apk --release --target-platform android-arm64,android-x64
+          # nur die ABIs mit nativem Stapel
+          flutter build apk --release --target-platform android-arm64,android-x64,android-arm
           if [ -n "${SIGNING_STORE_FILE:-}" ]; then
             name="rosenweg-vm-$version.apk"
           else
@@ -277,7 +277,7 @@ jobs:
           cp build/app/outputs/flutter-apk/app-release.apk "ausgabe/$name"
           cp ausgabe-bibliotheken.txt ausgabe/BIBLIOTHEKEN.txt
           # alle drei Bibliotheken je ABI muessen im APK liegen
-          for abi in arm64-v8a x86_64; do
+          for abi in arm64-v8a x86_64 armeabi-v7a; do
             for so in librwtunnel.so librwspice.so libspiceglib.so; do
               unzip -l "ausgabe/$name" | grep -q "lib/$abi/$so" || { echo "::error::lib/$abi/$so fehlt im APK"; exit 1; }
             done
