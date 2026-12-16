@@ -39,8 +39,8 @@ env:
   GO_SHA256: 7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
   FLUTTER_VERSION: "3.50.3"
   FLUTTER_SHA256: 2e33e549e2dc61593bad95296ca55da2bae072c2d84e9c010d80a982037364ce
-  JDK_VERSION: "21.0.13.1+2"
-  JDK_SHA256: bb8a93f9ae6e7a693b2b721e85dbeff26ae1a77447985a8d7afcdd9c7cf6222e
+  JDK_VERSION: "25.0.5.1+2"
+  JDK_SHA256: 760f91b22c3efc9bd1b64ff950598231be82928cc807e30691a0e7a2995a62c0
   # cmdline-tools 19.0: ab 23.0 ist sdkmanager nur noch ein Verweis auf die neue "android"-CLI
   ANDROID_CMDLINE_TOOLS: "13114758"
   ANDROID_CMDLINE_TOOLS_SHA256: 7ec965280a073311c339e571cd5de778b9975026cfcbe79f2b1cdcb1e15317ee
@@ -108,7 +108,7 @@ jobs:
           fi
           J="$C/jdk-${JDK_VERSION//+/_}"
           if [ ! -x "$J/bin/java" ]; then
-            curl -fsSL -o "$C/jdk.tgz" "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-${JDK_VERSION//+/%2B}/OpenJDK21U-jdk_x64_linux_hotspot_${JDK_VERSION//+/_}.tar.gz"
+            curl -fsSL -o "$C/jdk.tgz" "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-${JDK_VERSION//+/%2B}/OpenJDK25U-jdk_x64_linux_hotspot_${JDK_VERSION//+/_}.tar.gz"
             echo "$JDK_SHA256  $C/jdk.tgz" | sha256sum -c -
             mkdir -p "$J" && tar -xzf "$C/jdk.tgz" -C "$J" --strip-components=1 && rm "$C/jdk.tgz"
           fi
