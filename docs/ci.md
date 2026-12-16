@@ -82,7 +82,7 @@ bei Tags Release und /apps (eigener Job).
 `ubuntu-latest`. Flutter, JDK 21, Android-SDK (cmdline-tools 19.0) mit NDK
 28.2 und Go mit fester Prüfsumme (nicht das vorinstallierte SDK des Runners)
 in `~/.cache/rosenweg-flutter-ci` und `~/.cache/rosenweg-vm-ci`, beide im
-`actions/cache`. Job **stapel** (Matrix arm64-v8a, x86_64):
+`actions/cache`. Job **stapel** (Matrix arm64-v8a, armeabi-v7a, x86_64):
 meson/ninja/pyparsing über `apt-get`,
 `native/spice-stapel/bauen.sh android <abi>` (Quellarchive inkl. ~1 GB
 GStreamer-Paket in `~/.cache/rosenweg-vm-ci/spice-stapel-quellen`),

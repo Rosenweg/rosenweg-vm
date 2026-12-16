@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Baut spice-client-glib samt Abhaengigkeiten fuer die Telefone.
 #
-#   native/spice-stapel/bauen.sh android <abi>     arm64-v8a | x86_64
+#   native/spice-stapel/bauen.sh android <abi>     arm64-v8a | x86_64 | armeabi-v7a
 #   (iOS: native/spice-stapel/ios.sh)
 #
 # Danach: native/rwspice/bauen.sh android <abi> (nimmt Compiler und
@@ -32,7 +32,7 @@ set -euo pipefail
 
 HIER="$(cd "$(dirname "$0")" && pwd)"
 ziel="${1:-}"; abi="${2:-}"
-[ "$ziel" = android ] || { echo "Aufruf: $0 android <arm64-v8a|x86_64>" >&2; exit 2; }
+[ "$ziel" = android ] || { echo "Aufruf: $0 android <arm64-v8a|x86_64|armeabi-v7a>" >&2; exit 2; }
 
 # shellcheck source=versionen.sh
 . "$HIER/versionen.sh"
@@ -40,8 +40,10 @@ GST_SHA256=04ca3f41c8fc7359c4f92f3705ffee0533890b1f5ea94a49509f1ede0d241a53
 API=24  # = minSdk der App
 
 case "$abi" in
-arm64-v8a) GST_ABI=arm64;  TRIPEL=aarch64-linux-android; CPU=aarch64 ;;
-x86_64)    GST_ABI=x86_64; TRIPEL=x86_64-linux-android;  CPU=x86_64 ;;
+arm64-v8a)   GST_ABI=arm64;  TRIPEL=aarch64-linux-android;    HOST=$TRIPEL;               CPU_FAM=aarch64; CPU=aarch64 ;;
+x86_64)      GST_ABI=x86_64; TRIPEL=x86_64-linux-android;     HOST=$TRIPEL;               CPU_FAM=x86_64;  CPU=x86_64 ;;
+# 32-Bit-ARM (aeltere Telefone, z. B. das geteilte Telefon 2104)
+armeabi-v7a) GST_ABI=armv7;  TRIPEL=armv7a-linux-androideabi; HOST=arm-linux-androideabi; CPU_FAM=arm;     CPU=armv7a ;;
 *) echo "Unbekannte ABI: $abi" >&2; exit 2 ;;
 esac
 
@@ -67,8 +69,8 @@ summe() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -
 holen() { # holen <datei> <url> <sha256>
     local d="$QUELLEN/$1"
     if [ ! -f "$d" ] || [ "$(summe "$d")" != "$3" ]; then
-        curl -fsSL --retry 3 -o "$d.teil" "$2"
-        mv "$d.teil" "$d"
+        curl -fsSL --retry 3 -o "$d.teil.$$" "$2"
+        mv -f "$d.teil.$$" "$d"
     fi
     [ "$(summe "$d")" = "$3" ] || { echo "Pruefsumme falsch: $1" >&2; exit 1; }
 }
@@ -123,7 +125,7 @@ wrap_mode = 'nodownload'
 
 [host_machine]
 system = 'android'
-cpu_family = '$CPU'
+cpu_family = '$CPU_FAM'
 cpu = '$CPU'
 endian = 'little'
 EOF
@@ -141,7 +143,7 @@ if [ ! -f "$PREFIX/lib/libusb-1.0.a" ]; then
     holen "libusb-$LIBUSB.tar.bz2" "https://github.com/libusb/libusb/releases/download/v$LIBUSB/libusb-$LIBUSB.tar.bz2" "$LIBUSB_SHA256"
     auspacken "libusb-$LIBUSB.tar.bz2"
     (cd "$ARBEIT/quelle/libusb-$LIBUSB" \
-        && ./configure -q --host="$TRIPEL" --prefix="$PREFIX" --enable-static --disable-shared \
+        && ./configure -q --host="$HOST" --prefix="$PREFIX" --enable-static --disable-shared \
              --disable-udev --disable-examples-build --disable-tests-build \
              CC="$CC" AR="$AR" RANLIB="$TC/bin/llvm-ranlib" CFLAGS="-O2 -fPIC" \
         && make -s -j"$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)" && make -s install)
@@ -205,7 +207,7 @@ if ! "$PKGCFG" --exists libnghttp2; then
     holen "nghttp2-$NGHTTP2.tar.xz" "https://github.com/nghttp2/nghttp2/releases/download/v$NGHTTP2/nghttp2-$NGHTTP2.tar.xz" "$NGHTTP2_SHA256"
     auspacken "nghttp2-$NGHTTP2.tar.xz"
     (cd "$ARBEIT/quelle/nghttp2-$NGHTTP2" \
-        && ./configure -q --host="$TRIPEL" --prefix="$PREFIX" --enable-lib-only --enable-static --disable-shared \
+        && ./configure -q --host="$HOST" --prefix="$PREFIX" --enable-lib-only --enable-static --disable-shared \
              CC="$CC" CXX="$CXX" AR="$AR" RANLIB="$TC/bin/llvm-ranlib" CFLAGS="-O2 -fPIC" CXXFLAGS="-O2 -fPIC" \
         && make -s -j"$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)" && make -s install)
 fi

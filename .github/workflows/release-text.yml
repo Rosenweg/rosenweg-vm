@@ -36,7 +36,7 @@ jobs:
     runs-on: [self-hosted, rosenweg]
     timeout-minutes: 10
     steps:
-      - uses: actions/github-script@v7
+      - uses: actions/github-script@v9
         env:
           TAG: ${{ github.event.workflow_run.head_branch || inputs.tag }}
         with:

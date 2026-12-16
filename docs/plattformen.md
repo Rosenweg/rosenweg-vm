@@ -13,7 +13,7 @@ Stand 25.11.2026. Aufwand grob in Personentagen (PT), ohne Store-Verfahren.
 | USB | ja (Rechte nötig) | ja (UsbDk-Treiber) | eingeschränkt | ja (Android-USB-Host) | **nein** |
 | Anmeldung (einmal, 30 Tage) | still per Kerberos (Station), sonst localhost | still per Kerberos (Domäne), sonst localhost | localhost | Schema (rosenweg_basis) | localhost im In-App-Browser |
 | DNS-Server für „im Haus“ | resolv.conf | PowerShell/ipconfig | resolv.conf/scutil | LinkProperties (rosenweg_basis) | keine (immer „Unterwegs“) |
-| Stand | **.deb gebaut** (CT 141, 26.11.2026), Start unter Xvfb bis zur Anmeldung | **Installer gebaut** (CI windows-latest, 26.11.2026), Ladetest + Start im Runner, nicht an echter VM getestet | **DMG gebaut** (arm64, ab macOS 26, ad hoc) | **APK gebaut** (arm64-v8a, x86_64; Stapel in CI, APK lokal mit Rosenweg-Schlüssel), nicht auf einem Telefon getestet | **App gebaut ohne Signatur** (lokal; Stapel in CI), nicht auf einem Gerät |
+| Stand | **.deb gebaut** (CT 141, 26.11.2026), Start unter Xvfb bis zur Anmeldung | **Installer gebaut** (CI windows-latest, 26.11.2026), Ladetest + Start im Runner, nicht an echter VM getestet | **DMG gebaut** (arm64, ab macOS 26, ad hoc) | **APK gebaut** (arm64-v8a, armeabi-v7a, x86_64; Stapel in CI, APK lokal mit Rosenweg-Schlüssel), nicht auf einem Telefon getestet | **App gebaut ohne Signatur** (lokal; Stapel in CI), nicht auf einem Gerät |
 
 ## Linux (zuerst, Stationen; Debian 13)
 
@@ -239,10 +239,11 @@ Telefon ausprobiert.
   brauchen und auf 16-KB-Seiten ausgerichtet sind.
 - **APK:** `android/native-sammeln.sh` legt `librwtunnel.so`, `librwspice.so`,
   `libspiceglib.so` nach `build/android-jniLibs/<abi>/` (Gradle nimmt den
-  Ordner als jniLibs). Nur **arm64-v8a** (Telefone) und **x86_64** (Emulator):
-  `flutter build apk --release --target-platform android-arm64,android-x64`;
-  armeabi-v7a/x86-Reste von Plugins schliesst Gradle aus (`packaging.jniLibs`).
-  ~89 MB (zwei ABIs; ein App-Bundle oder `--split-per-abi` halbiert das).
+  Ordner als jniLibs). Nur **arm64-v8a**, **armeabi-v7a** (Telefone) und **x86_64** (Emulator):
+  `flutter build apk --release --target-platform android-arm64,android-x64,android-arm`;
+  x86-Reste von Plugins schliesst Gradle aus (`packaging.jniLibs`).
+  armeabi-v7a seit 1.3.7 für ältere 32-Bit-Telefone (geteiltes Telefon 2104).
+  Grösser durch drei ABIs; ein App-Bundle oder `--split-per-abi` verkleinert das.
 - **Tunnel:** ✓ `librwtunnel.so` (Go c-shared). **Kein VpnService**, kein
   VPN-Dialog, keine Rechte; der Tunnel lebt nur, solange die App läuft
   (architektur.md §5). gomobile braucht es nicht, die C-Schnittstelle ist

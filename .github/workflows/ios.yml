@@ -42,9 +42,9 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: false
@@ -56,7 +56,7 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" install -q meson ninja pyparsing six
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: native/spice-stapel/build/quellen
           key: spice-stapel-ios-${{ hashFiles('native/spice-stapel/ios.sh', 'native/spice-stapel/versionen.sh') }}
@@ -83,7 +83,7 @@ jobs:
             vtool -show-build "$f" | grep -E 'platform|minos'
           done
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ios-native
           path: build/ios-native/
@@ -94,14 +94,14 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: ios-native
           path: build/ios-native
@@ -122,7 +122,7 @@ jobs:
           (cd ausgabe && zip -qry "rosenweg-vm-$version-ios-unsigniert.ipa" Payload && rm -rf Payload)
           ls -la ausgabe
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: rosenweg-vm-ios-unsigniert
           path: ausgabe/*.ipa
