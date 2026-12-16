@@ -34,7 +34,7 @@ permissions:
 
 env:
   GO_VERSION: "1.27.4"
-  FLUTTER_VERSION: "3.47.5"
+  FLUTTER_VERSION: "3.50.3"
   # Signieren nur bei Push auf main oder Tag v*, nie bei pull_request (dann
   # Debug-Signatur bzw. unsigniert; die Secrets kommen gar nicht in den Job).
   SIGNIEREN: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}

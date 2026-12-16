@@ -36,7 +36,7 @@ Was der Lauf braucht:
   liblzma-dev libstdc++-14-dev libspice-client-glib-2.0-dev libsecret-1-dev
   libjsoncpp-dev`, für das .deb dazu `dpkg-dev binutils patchelf
   librsvg2-bin file lintian`.
-- **Go 1.27.4 und Flutter 3.47.5** mit fester Prüfsumme nach
+- **Go 1.27.4 und Flutter 3.50.3** mit fester Prüfsumme nach
   `~/.cache/rosenweg-vm-ci`, zwischen Läufen im `actions/cache`.
 
 Was er tut: Go-Tests (Tunnel mit echtem WireGuard-Handshake, Gateway Ende zu
