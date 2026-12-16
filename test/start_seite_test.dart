@@ -56,6 +56,27 @@ void main() {
     expect(find.text('läuft'), findsOneWidget);
   });
 
+  testWidgets('Test-Telefon: unter den Computern, auch ohne Computer, mit Hinweis vor dem Oeffnen', (t) async {
+    final z = await zeigen(t, const Size(400, 700));
+    expect(find.byIcon(Icons.phone_android), findsNothing);
+    z
+      ..computer = const []
+      ..telefon = Telefon(name: 'Test-Telefon (Android)', laeuft: true);
+    z.notifyListeners();
+    await t.pumpAndSettle();
+    expect(find.textContaining('noch kein Computer'), findsNothing);
+    await t.tap(find.text('Test-Telefon (Android)'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('wieder abmelden'), findsOneWidget);
+    expect(find.textContaining('Notruf'), findsOneWidget);
+    await t.tap(find.text('Abbrechen'));
+    await t.pumpAndSettle();
+    z.telefon = Telefon(name: 'Test-Telefon (Android)', laeuft: false);
+    z.notifyListeners();
+    await t.pumpAndSettle();
+    expect(t.widget<ListTile>(find.byType(ListTile)).enabled, isFalse);
+  });
+
   testWidgets('Fehler: verstaendlicher Satz, Technik unter "Details"', (t) async {
     final z = await zeigen(t, const Size(800, 800));
     final f = vmFehler(StateError('innen kaputt'));
