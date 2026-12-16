@@ -38,7 +38,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Version lesen
         id: v
@@ -67,7 +67,7 @@ jobs:
       - name: Zugang (GitHub App)
         id: zugang
         if: steps.da.outputs.da == 'false'
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ secrets.PAKETE_APP_ID }}
           private-key: ${{ secrets.PAKETE_APP_KEY }}
