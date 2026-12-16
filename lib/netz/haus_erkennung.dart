@@ -12,7 +12,7 @@ import '../konfig.dart';
 /// "Im Haus?" — per DNS (Entscheid Stefan, 26.11.2026).
 ///
 /// Der interne DNS (UniFi-Gateway) beantwortet den TXT-Eintrag
-/// [Konfig.hausDnsName] mit [Konfig.hausDnsWert]; oeffentlich gibt es den
+/// [Konfig.hausDnsName] (und [Konfig.hausDnsNameLokal]) mit [Konfig.hausDnsWert]; oeffentlich gibt es den
 /// Eintrag nicht. Gefragt wird der Resolver, den das GERAET gerade benutzt —
 /// nicht ein fest eingestellter Server: genau der sagt, in welchem Netz man ist.
 ///
@@ -35,8 +35,28 @@ class HausErkennung {
     try {
       final server = await _server().timeout(zeit);
       if (server.isEmpty) return false;
-      final werte = await txtAbfragen(Konfig.hausDnsName, server, zeit: zeit, port: port);
-      return werte.contains(Konfig.hausDnsWert);
+      // Jeder Namensdienst und beide Namen einzeln: ein Treffer genuegt. Eine leere Antwort
+      // (z. B. vom oeffentlichen Namensdienst daneben) entscheidet nicht allein.
+      final fragen = [
+        for (final s in server)
+          for (final n in const [Konfig.hausDnsName, Konfig.hausDnsNameLokal])
+            txtAbfragen(n, [s], zeit: zeit, port: port)
+                .then((w) => w.contains(Konfig.hausDnsWert))
+                .catchError((Object _) => false),
+      ];
+      final ergebnis = Completer<bool>();
+      var offen = fragen.length;
+      for (final f in fragen) {
+        f.then((treffer) {
+          if (ergebnis.isCompleted) return;
+          if (treffer) {
+            ergebnis.complete(true);
+          } else if (--offen == 0) {
+            ergebnis.complete(false);
+          }
+        });
+      }
+      return await ergebnis.future;
     } catch (_) {
       return false; // keine Antwort / Fehler = unterwegs
     }

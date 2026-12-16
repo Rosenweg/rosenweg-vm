@@ -53,9 +53,9 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: false
@@ -124,7 +124,7 @@ jobs:
           rm -f "$RUNNER_TEMP/notar.p8"
           security delete-keychain "$RUNNER_TEMP/signieren.keychain-db" 2>/dev/null || true
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: rosenweg-vm-macos
           path: build/macos-installer/*.dmg
@@ -142,7 +142,7 @@ jobs:
       contents: write   # Release
       id-token: write   # OIDC-Token fuer /apps (kein Geheimnis)
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: rosenweg-vm-macos
           path: ausgabe
