@@ -73,7 +73,10 @@ jobs:
         name: Systempakete
         run: |
           noetig="meson ninja-build pkg-config python3 python3-pyparsing python3-six \
-                  libglib2.0-dev-bin gettext xz-utils curl unzip git openssh-client file"
+                  libglib2.0-dev-bin gettext xz-utils curl unzip git openssh-client file \
+                  libgtk-3-dev libx11-dev libxi-dev"
+          # libgtk-3-dev/libx11-dev/libxi-dev: der Build-Hook von cnativeapi (ueber rosenweg_basis)
+          # ruft pkg-config gtk+-3.0 x11 xi auch beim APK-Bau auf
           sudo apt-get update -qq
           # Ohne DEBIAN_FRONTEND: eigene Runner erlauben nur "sudo apt-get" ohne Umgebungsvariablen
           # (/etc/sudoers.d/runner-apt). Ohne Terminal faellt debconf ohnehin auf noninteractive zurueck.
