@@ -457,8 +457,8 @@ class _BildschirmSeiteState extends State<BildschirmSeite> with WidgetsBindingOb
           const SizedBox(height: 4),
           Text(
             t.modus == TastaturModus.zeichen
-                ? 'Was du tippst, kommt im Computer so an — egal welche Tastatur du hast.'
-                : 'Jede Taste geht 1:1. Nur richtig, wenn deine Tastatur dieselbe Belegung hat wie der Computer.',
+                ? 'Was Sie tippen, kommt im Computer so an — egal welche Tastatur Sie haben.'
+                : 'Jede Taste geht 1:1. Nur richtig, wenn Ihre Tastatur dieselbe Belegung hat wie der Computer.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
           ListTile(
