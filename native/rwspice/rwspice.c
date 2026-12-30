@@ -554,7 +554,14 @@ static void usb_getrennt(GObject *quelle, GAsyncResult *r, gpointer _) {
 static char *usb_id(SpiceUsbDevice *d) {
     /* Bus und Adresse: eindeutig, solange das Geraet steckt — mehr braucht
      * der Schalter in der Oberflaeche nicht. */
-    return spice_usb_device_get_description(d, "%4$d-%5$d");
+    /* Alle fuenf Werte abrufen: laesst ein Format mit Positionen (%4$d) andere
+     * aus, bricht glibc mit _FORTIFY_SOURCE den Prozess ab ("invalid %N$ use
+     * detected", Debian) — auf dem Mac faellt das nicht auf. */
+    char *alles = spice_usb_device_get_description(d, "%1$s\x1f%2$s\x1f%3$s\x1f%4$d-%5$d");
+    char *letzt = alles ? strrchr(alles, '\x1f') : NULL;
+    char *id = g_strdup(letzt ? letzt + 1 : "");
+    g_free(alles);
+    return id;
 }
 
 /* macOS: Geraete, die ein Treiber von macOS haelt (Massenspeicher, Tastatur/
